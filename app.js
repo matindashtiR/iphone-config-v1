@@ -1,8 +1,9 @@
 /* ============================================================
  * iPhone Profile Generator — fully client-side
+ * Version: 2.0 (cellular-only, no proxy payload)
  * ============================================================ */
 
-// ---------- Data ----------
+// ---------- Operator data ----------
 const OPERATORS = {
   mci: { name: "همراه اول", apn: "mcinet", auth: "PAP" },
   irancell: { name: "ایرانسل", apn: "mtnirancell", auth: "PAP" },
@@ -15,8 +16,7 @@ const OPERATORS = {
 // Fixed namespace for deterministic UUIDv5. Never change after deployment.
 const NAMESPACE_UUID = "3f6b2e8a-1c4d-4f7b-9e2a-8d5c1b4a7f3e";
 
-// Fixed reverse-DNS prefix. Deliberately generic — no personal or
-// project-identifying strings appear in the generated profile.
+// Fixed reverse-DNS prefix. Deliberately generic.
 const APP_PREFIX = "com.sysprofile.net";
 
 // ---------- Crypto helpers ----------
@@ -57,13 +57,13 @@ function randomHex(nBytes) {
     .join("");
 }
 
-// ---------- Per-device salt (stable per browser, never leaves the device) ----------
+// ---------- Per-device salt ----------
 const SALT_KEY = "_iphone_profile_salt";
 
 function getOrCreateSalt() {
   let s = localStorage.getItem(SALT_KEY);
   if (!s || s.length < 32) {
-    s = randomHex(24); // 48 hex chars
+    s = randomHex(24);
     localStorage.setItem(SALT_KEY, s);
   }
   return s;
@@ -79,16 +79,12 @@ function xmlEscape(str) {
     .replace(/'/g, "&apos;");
 }
 
-// ---------- Profile builder ----------
+// ---------- Profile builder (cellular only) ----------
 async function buildProfileXML(opId, op, salt) {
-  // Fixed identifiers — same across all devices, so reinstall = update.
   const cellId = `${APP_PREFIX}.${opId}.cellular`;
-  const netId = `${APP_PREFIX}.${opId}.network`;
   const profileId = `${APP_PREFIX}.${opId}.profile`;
 
-  // Device-unique but stable UUIDs (same salt → same UUID → update semantics).
   const cellUUID = await uuidV5(`${cellId}|${salt}`, NAMESPACE_UUID);
-  const netUUID = await uuidV5(`${netId}|${salt}`, NAMESPACE_UUID);
   const profileUUID = await uuidV5(`${profileId}|${salt}`, NAMESPACE_UUID);
 
   const apn = xmlEscape(op.apn);
@@ -112,19 +108,6 @@ async function buildProfileXML(opId, op, salt) {
       <key>Enable5G</key><true/>
       <key>Enable5GStandalone</key><false/>
     </dict>
-    <dict>
-      <key>PayloadType</key><string>com.apple.proxy.http.global</string>
-      <key>PayloadVersion</key><integer>1</integer>
-      <key>PayloadIdentifier</key><string>${netId}</string>
-      <key>PayloadUUID</key><string>${netUUID}</string>
-      <key>PayloadDisplayName</key><string>Network Configuration</string>
-      <key>ProxyType</key><string>Manual</string>
-      <key>HTTPEnable</key><false/>
-      <key>HTTPSEnable</key><false/>
-      <key>ProxyAutoConfigEnable</key><false/>
-      <key>ProxyAutoDiscoveryEnable</key><false/>
-      <key>ExcludeSimpleHostnames</key><true/>
-    </dict>
   </array>
   <key>PayloadDisplayName</key><string>Network Profile</string>
   <key>PayloadDescription</key><string>Cellular network settings</string>
@@ -139,7 +122,7 @@ async function buildProfileXML(opId, op, salt) {
 }
 
 // ---------- App state ----------
-const profiles = new Map(); // opId -> xml string
+const profiles = new Map();
 
 const $ = (id) => document.getElementById(id);
 const opSelect = $("operator");
@@ -161,7 +144,6 @@ function setReady(ready) {
 
 // ---------- Init ----------
 async function init() {
-  // 1. populate operator select
   for (const [id, op] of Object.entries(OPERATORS)) {
     const opt = document.createElement("option");
     opt.value = id;
@@ -169,8 +151,6 @@ async function init() {
     opSelect.appendChild(opt);
   }
 
-  // 2. pre-generate every profile ONCE (async), store XML in memory.
-  //    This is what makes the click handler synchronous and Safari-safe.
   setReady(false);
   try {
     const salt = getOrCreateSalt();
@@ -194,9 +174,8 @@ async function init() {
   }
 }
 
-// ---------- Download (must run synchronously inside click) ----------
+// ---------- Download ----------
 function triggerInstall(xml) {
-  // MIME type is what triggers iOS's "install profile" sheet.
   const blob = new Blob([xml], { type: "application/x-apple-aspen-config" });
   const url = URL.createObjectURL(blob);
 
@@ -229,12 +208,9 @@ form.addEventListener("submit", (e) => {
     );
     return;
   }
-
-  // IMPORTANT: everything below is synchronous — no await — so Safari
-  // treats it as part of the user gesture and doesn't block the download.
   triggerInstall(xml);
   setStatus(
-    '<i class="fa-solid fa-circle-check"></i>دانلود شد — روی Allow بزنید و در Settings نصب کنید',
+    '<i class="fa-solid fa-circle-check"></i>دانلود شد — Allow بزنید و در Settings نصب کنید',
     "success",
   );
 });

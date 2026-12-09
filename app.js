@@ -1,6 +1,6 @@
 /* ============================================================
  * iPhone Profile Generator — fully client-side
- * Version: 2.0 (cellular-only, no proxy payload)
+ * Version: 3.0 (cellular-only, AttachAPN structure)
  * ============================================================ */
 
 // ---------- Operator data ----------
@@ -79,7 +79,7 @@ function xmlEscape(str) {
     .replace(/'/g, "&apos;");
 }
 
-// ---------- Profile builder (cellular only) ----------
+// ---------- Profile builder (cellular only, AttachAPN structure) ----------
 async function buildProfileXML(opId, op, salt) {
   const cellId = `${APP_PREFIX}.${opId}.cellular`;
   const profileId = `${APP_PREFIX}.${opId}.profile`;
@@ -90,6 +90,8 @@ async function buildProfileXML(opId, op, salt) {
   const apn = xmlEscape(op.apn);
   const auth = xmlEscape(op.auth);
 
+  // Correct structure per Apple documentation:
+  // https://developer.apple.com/documentation/devicemanagement/cellular
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -97,13 +99,16 @@ async function buildProfileXML(opId, op, salt) {
   <key>PayloadContent</key>
   <array>
     <dict>
+      <key>AttachAPN</key>
+      <dict>
+        <key>Name</key><string>${apn}</string>
+        <key>AuthenticationType</key><string>${auth}</string>
+      </dict>
       <key>PayloadType</key><string>com.apple.cellular</string>
       <key>PayloadVersion</key><integer>1</integer>
       <key>PayloadIdentifier</key><string>${cellId}</string>
       <key>PayloadUUID</key><string>${cellUUID}</string>
       <key>PayloadDisplayName</key><string>Cellular Network</string>
-      <key>APN</key><string>${apn}</string>
-      <key>AuthenticationType</key><string>${auth}</string>
       <key>EnableXLAT464</key><true/>
       <key>Enable5G</key><true/>
       <key>Enable5GStandalone</key><false/>

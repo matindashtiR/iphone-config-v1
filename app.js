@@ -1,9 +1,10 @@
 /* ============================================================
- * iPhone Profile Generator — fully client-side
- * Version: 3.0 (cellular-only, AttachAPN structure)
+ * iPhone Profile Generator — Production Grade
+ * Version: 4.0 (randomized identifiers, AttachAPN + dual-stack)
+ * Based on community best practices (TECSO, AiGptCode, etc.)
  * ============================================================ */
 
-// ---------- Operator data ----------
+// ---------- داده اپراتورها ----------
 const OPERATORS = {
   mci: { name: "همراه اول", apn: "mcinet", auth: "PAP" },
   irancell: { name: "ایرانسل", apn: "mtnirancell", auth: "PAP" },
@@ -13,42 +14,10 @@ const OPERATORS = {
   aptel: { name: "آپتل", apn: "aptel", auth: "PAP" },
 };
 
-// Fixed namespace for deterministic UUIDv5. Never change after deployment.
-const NAMESPACE_UUID = "3f6b2e8a-1c4d-4f7b-9e2a-8d5c1b4a7f3e";
+// پیشوند ثابت reverse-DNS. عمداً عمومی است — هیچ نام شخصی یا برندی داخل XML نمی‌رود.
+const APP_PREFIX = "com.netprofile.cell";
 
-// Fixed reverse-DNS prefix. Deliberately generic.
-const APP_PREFIX = "com.sysprofile.net";
-
-// ---------- Crypto helpers ----------
-function uuidToBytes(uuid) {
-  const hex = uuid.replace(/-/g, "");
-  const out = new Uint8Array(16);
-  for (let i = 0; i < 16; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
-  return out;
-}
-
-function bytesToUuid(bytes) {
-  const hex = Array.from(bytes)
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
-
-async function uuidV5(name, namespaceUuid) {
-  const ns = uuidToBytes(namespaceUuid);
-  const nm = new TextEncoder().encode(name);
-  const buf = new Uint8Array(ns.length + nm.length);
-  buf.set(ns, 0);
-  buf.set(nm, ns.length);
-
-  const hash = await crypto.subtle.digest("SHA-1", buf);
-  const bytes = new Uint8Array(hash).slice(0, 16);
-
-  bytes[6] = (bytes[6] & 0x0f) | 0x50; // version 5
-  bytes[8] = (bytes[8] & 0x3f) | 0x80; // variant 10
-  return bytesToUuid(bytes);
-}
-
+// ---------- توابع کمکی ----------
 function randomHex(nBytes) {
   const arr = new Uint8Array(nBytes);
   crypto.getRandomValues(arr);
@@ -57,19 +26,6 @@ function randomHex(nBytes) {
     .join("");
 }
 
-// ---------- Per-device salt ----------
-const SALT_KEY = "_iphone_profile_salt";
-
-function getOrCreateSalt() {
-  let s = localStorage.getItem(SALT_KEY);
-  if (!s || s.length < 32) {
-    s = randomHex(24);
-    localStorage.setItem(SALT_KEY, s);
-  }
-  return s;
-}
-
-// ---------- XML helpers ----------
 function xmlEscape(str) {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -79,19 +35,22 @@ function xmlEscape(str) {
     .replace(/'/g, "&apos;");
 }
 
-// ---------- Profile builder (cellular only, AttachAPN structure) ----------
-async function buildProfileXML(opId, op, salt) {
-  const cellId = `${APP_PREFIX}.${opId}.cellular`;
-  const profileId = `${APP_PREFIX}.${opId}.profile`;
+// ---------- ساخت XML پروفایل (کاملاً تصادفی، Dual-Stack) ----------
+function buildProfileXML(opId, op) {
+  // ۱. شناسه‌ها هر بار کاملاً تصادفی تولید می‌شوند.
+  const randomPart = randomHex(8); // ۱۶ کاراکتر هگز
 
-  const cellUUID = await uuidV5(`${cellId}|${salt}`, NAMESPACE_UUID);
-  const profileUUID = await uuidV5(`${profileId}|${salt}`, NAMESPACE_UUID);
+  const cellId = `${APP_PREFIX}.${opId}.${randomPart}.cell`;
+  const profileId = `${APP_PREFIX}.${opId}.${randomPart}.profile`;
+
+  // ۲. UUID کاملاً تصادفی (v4) — نه قطعی.
+  const cellUUID = crypto.randomUUID();
+  const profileUUID = crypto.randomUUID();
 
   const apn = xmlEscape(op.apn);
   const auth = xmlEscape(op.auth);
 
-  // Correct structure per Apple documentation:
-  // https://developer.apple.com/documentation/devicemanagement/cellular
+  // ۳. ساختار دقیقاً مطابق مستندات اپل.
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -103,6 +62,7 @@ async function buildProfileXML(opId, op, salt) {
       <dict>
         <key>Name</key><string>${apn}</string>
         <key>AuthenticationType</key><string>${auth}</string>
+        <key>AllowedProtocolMask</key><integer>3</integer>
       </dict>
       <key>PayloadType</key><string>com.apple.cellular</string>
       <key>PayloadVersion</key><integer>1</integer>
@@ -126,7 +86,7 @@ async function buildProfileXML(opId, op, salt) {
 </plist>`;
 }
 
-// ---------- App state ----------
+// ---------- وضعیت برنامه ----------
 const profiles = new Map();
 
 const $ = (id) => document.getElementById(id);
@@ -147,8 +107,8 @@ function setReady(ready) {
     : '<i class="fa-solid fa-spinner fa-spin"></i><span>آماده‌سازی…</span>';
 }
 
-// ---------- Init ----------
-async function init() {
+// ---------- راه‌اندازی: از قبل همه پروفایل‌ها را می‌سازیم ----------
+function init() {
   for (const [id, op] of Object.entries(OPERATORS)) {
     const opt = document.createElement("option");
     opt.value = id;
@@ -158,9 +118,8 @@ async function init() {
 
   setReady(false);
   try {
-    const salt = getOrCreateSalt();
     for (const [id, op] of Object.entries(OPERATORS)) {
-      const xml = await buildProfileXML(id, op, salt);
+      const xml = buildProfileXML(id, op);
       profiles.set(id, xml);
     }
     setReady(true);
@@ -179,8 +138,9 @@ async function init() {
   }
 }
 
-// ---------- Download ----------
+// ---------- دانلود (همگام داخل کلیک) ----------
 function triggerInstall(xml) {
+  // این MIME type است که پنجره نصب پروفایل را در iOS باز می‌کند.
   const blob = new Blob([xml], { type: "application/x-apple-aspen-config" });
   const url = URL.createObjectURL(blob);
 
@@ -213,6 +173,8 @@ form.addEventListener("submit", (e) => {
     );
     return;
   }
+
+  // همه چیز اینجا همگام است — سافاری آن را بخشی از کلیک کاربر می‌بیند.
   triggerInstall(xml);
   setStatus(
     '<i class="fa-solid fa-circle-check"></i>دانلود شد — Allow بزنید و در Settings نصب کنید',

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>iPhone Profile Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <main class="stage">
+        <section class="glass card">
+            <header class="hero">
+                <div class="avatar-wrap">
+                    <img src="1.png" alt="Matin Dashti" class="avatar">
+                </div>
+                <h1>iPhone Profile Generator</h1>
+                <p class="subtitle">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Cellular configuration &middot; iOS 14 &ndash; 26
+                </p>
+            </header>
+
+            <form id="genForm" class="form" autocomplete="off">
+                <div class="field">
+                    <label for="operator">
+                        <i class="fa-solid fa-signal"></i>
+                        <span>اپراتور</span>
+                    </label>
+                    <select id="operator" required>
+                        <option value="" disabled selected>انتخاب اپراتور…</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="genBtn" class="btn-primary" disabled>
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span>آماده‌سازی…</span>
+                </button>
+            </form>
+
+            <div id="status" class="status" role="status"></div>
+
+            <aside class="steps glass-inner">
+                <h3><i class="fa-solid fa-list-check"></i> راهنمای نصب</h3>
+                <ol>
+                    <li>روی <strong>ساخت پروفایل</strong> بزنید و <strong>Allow</strong> را تأیید کنید.</li>
+                    <li>به <em>Settings &rarr; General &rarr; VPN &amp; Device Management</em> بروید.</li>
+                    <li>روی پروفایل دانلودشده بزنید و <strong>Install</strong> را انتخاب کنید.</li>
+                    <li>گوشی را یک‌بار <strong>Restart</strong> کنید.</li>
+                    <li>اگر آنتن نیامد، <em>Airplane mode</em> را ۱۰ ثانیه روشن و خاموش کنید.</li>
+                </ol>
+            </aside>
+
+            <footer class="footer">
+                <i class="fa-solid fa-code"></i>
+                Designed and developed by <strong>Matin Dashti</strong>
+            </footer>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

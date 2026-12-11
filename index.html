@@ -4,72 +4,240 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0a0a0f">
+    <meta name="theme-color" content="#090a12">
+
     <title>iPhone Profile Generator</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- SweetAlert -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
+
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <div class="ambient ambient-three"></div>
+
+    <div class="noise"></div>
 
     <main class="stage">
+
+        <div class="top-label">
+            <span class="online-dot"></span>
+            SYSTEM ONLINE
+            <span class="top-version">LIQUID GLASS EDITION</span>
+        </div>
+
         <section class="glass card">
+
+            <div class="card-reflection"></div>
+
             <header class="hero">
-                <div class="avatar-wrap">
-                    <img src="1.png" alt="Matin Dashti" class="avatar">
+
+                <div class="avatar-container">
+                    <div class="avatar-glow"></div>
+
+                    <div class="avatar-wrap">
+                        <img src="1.png" alt="Matin Dashti" class="avatar">
+                    </div>
+
+                    <div class="avatar-status">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
                 </div>
+
+                <div class="brand-tag">
+                    <i class="fa-brands fa-apple"></i>
+                    <span>APPLE ECOSYSTEM</span>
+                </div>
+
                 <h1>iPhone Profile Generator</h1>
+
                 <p class="subtitle">
                     <i class="fa-solid fa-shield-halved"></i>
-                    Cellular configuration &middot; iOS 14 &ndash; 26
+                    Cellular Configuration
                 </p>
+
+                <div class="supported">
+                    <span>SUPPORTED VERSIONS</span>
+                    <div class="version-list">
+                        <span>iOS 14</span>
+                        <span>iOS 16</span>
+                        <span>iOS 18</span>
+                        <span class="version-active">iOS 26</span>
+                    </div>
+                </div>
+
             </header>
 
+            <div class="section-divider">
+                <span></span>
+                <i class="fa-solid fa-sliders"></i>
+                <span></span>
+            </div>
+
             <form id="genForm" class="form" autocomplete="off">
+
                 <div class="field">
+
                     <label for="operator">
-                        <i class="fa-solid fa-signal"></i>
-                        <span>اپراتور</span>
+                        <span class="label-icon">
+                            <i class="fa-solid fa-tower-cell"></i>
+                        </span>
+
+                        <span>انتخاب اپراتور</span>
+
+                        <span class="required-tag">REQUIRED</span>
                     </label>
-                    <select id="operator" required>
-                        <option value="" disabled selected>انتخاب اپراتور…</option>
-                    </select>
+
+                    <div class="select-wrapper">
+
+                        <div class="select-icon">
+                            <i class="fa-solid fa-signal"></i>
+                        </div>
+
+                        <select id="operator" required>
+                            <option value="" disabled selected>اپراتور موردنظر را انتخاب کنید...</option>
+                        </select>
+
+                        <i class="fa-solid fa-chevron-down select-arrow"></i>
+
+                    </div>
+
+                    <div class="field-hint">
+                        <i class="fa-solid fa-circle-info"></i>
+                        اپراتور موردنظر خود را از فهرست انتخاب کنید.
+                    </div>
+
                 </div>
 
                 <button type="submit" id="genBtn" class="btn-primary" disabled>
-                    <i class="fa-solid fa-spinner fa-spin"></i>
-                    <span>آماده‌سازی…</span>
+
+                    <span class="button-shine"></span>
+
+                    <span class="button-content">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>آماده‌سازی…</span>
+                    </span>
+
+                    <i class="fa-solid fa-arrow-left button-arrow"></i>
+
                 </button>
+
             </form>
 
             <div id="status" class="status" role="status"></div>
 
             <aside class="steps glass-inner">
-                <h3><i class="fa-solid fa-list-check"></i> راهنمای نصب</h3>
+
+                <div class="steps-header">
+
+                    <div class="steps-title">
+                        <div class="steps-icon">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+
+                        <div>
+                            <h3>راهنمای نصب</h3>
+                            <p>Installation Guide</p>
+                        </div>
+                    </div>
+
+                    <span class="steps-count">05 STEPS</span>
+
+                </div>
+
                 <ol>
-                    <li>روی <strong>ساخت پروفایل</strong> بزنید و <strong>Allow</strong> را تأیید کنید.</li>
-                    <li>به <em>Settings &rarr; General &rarr; VPN &amp; Device Management</em> بروید.</li>
-                    <li>روی پروفایل دانلودشده بزنید و <strong>Install</strong> را انتخاب کنید.</li>
-                    <li>گوشی را یک‌بار <strong>Restart</strong> کنید.</li>
-                    <li>اگر آنتن نیامد، <em>Airplane mode</em> را ۱۰ ثانیه روشن و خاموش کنید.</li>
+
+                    <li>
+                        <span class="step-number">01</span>
+                        <div class="step-content">
+                            روی <strong>ساخت پروفایل</strong> بزنید و <strong>Allow</strong> را تأیید کنید.
+                        </div>
+                    </li>
+
+                    <li>
+                        <span class="step-number">02</span>
+                        <div class="step-content">
+                            به <em>Settings → General → VPN & Device Management</em> بروید.
+                        </div>
+                    </li>
+
+                    <li>
+                        <span class="step-number">03</span>
+                        <div class="step-content">
+                            روی پروفایل دانلودشده بزنید و <strong>Install</strong> را انتخاب کنید.
+                        </div>
+                    </li>
+
+                    <li>
+                        <span class="step-number">04</span>
+                        <div class="step-content">
+                            گوشی را یک‌بار <strong>Restart</strong> کنید.
+                        </div>
+                    </li>
+
+                    <li>
+                        <span class="step-number">05</span>
+                        <div class="step-content">
+                            در صورت بروز مشکل، تنظیمات شبکه را از مسیر رسمی دستگاه بررسی کنید.
+                        </div>
+                    </li>
+
                 </ol>
+
             </aside>
 
             <footer class="footer">
-                <i class="fa-solid fa-code"></i>
-                Designed and developed by <strong>Matin Dashti</strong>
+
+                <div class="footer-line"></div>
+
+                <div class="footer-content">
+                    <i class="fa-solid fa-code"></i>
+                    <span>Designed & Developed by</span>
+                    <strong>Matin Dashti</strong>
+                </div>
+
+                <div class="footer-version">
+                    <i class="fa-brands fa-apple"></i>
+                    LIQUID GLASS UI
+                </div>
+
             </footer>
+
         </section>
+
+        <div class="bottom-caption">
+            <i class="fa-solid fa-lock"></i>
+            PRIVATE INTERFACE · SECURE EXPERIENCE
+        </div>
+
     </main>
 
+    <!-- Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- SweetAlert -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Original Logic -->
     <script src="app.js"></script>
+
 </body>
 
 </html>
